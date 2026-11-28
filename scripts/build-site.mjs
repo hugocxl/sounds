@@ -31,11 +31,6 @@ const vector = async (name) =>
     .replace(/ color="[^"]*"/, "");
 
 // ─── Listen: one section per group ──────────────────────────────────────
-const hz = (value) => `${value} Hz`;
-const layers = (sound) =>
-  sound.layers
-    .map((l) => (l.kind === "noise" ? `${l.filter ?? "bandpass"} noise ${hz(l.freq)}` : `${l.wave ?? "sine"} ${l.to ? `${l.freq} to ${hz(l.to)}` : hz(l.freq)}`))
-    .join(" + ");
 const play = await icon("play-triangle");
 const download = await icon("download");
 let number = 0;
@@ -45,13 +40,15 @@ const soundSections = Object.entries(groups)
       .filter((name) => sounds[name].group === group)
       .map((name) => {
         number += 1;
+        const sound = sounds[name];
+        const meta = `${sound.title} · ${sound.samples} press/release pairs`;
         return `          <li>
             <span class="ds-label">${String(number).padStart(2, "0")}</span>
             <div>
               <button class="site-play" type="button" data-sound="${name}">${play}${name}</button>
-              <p>${escape(sounds[name].description)} <span class="ds-label site-layers">${escape(layers(sounds[name]))}</span></p>
+              <p>${escape(sound.description)} <span class="ds-label site-layers">${escape(meta)}</span></p>
             </div>
-            <button class="site-text-button" type="button" data-wav="${name}" aria-label="Download ${name} as WAV">${download}WAV</button>
+            <a class="site-text-button" href="./assets/${name}.mp3" download="${name}.mp3" aria-label="Download ${name} as MP3">${download}MP3</a>
           </li>`;
       })
       .join("\n");
@@ -120,6 +117,7 @@ async function render(template, values) {
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(designSystem, "system"), `${out}/system`, { recursive: true });
+cpSync("packages/sounds/assets", `${out}/assets`, { recursive: true });
 cpSync("website/site.css", `${out}/site.css`);
 await build({ entryPoints: ["website/site.ts"], bundle: true, format: "esm", minify: true, outfile: `${out}/site.js`, logLevel: "warning" });
 

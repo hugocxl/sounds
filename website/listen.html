@@ -1,4 +1,4 @@
-{{head title="Listen · @hugocxl/sounds" canonical="listen.html" description="Play all {{count}} @hugocxl/sounds interface sounds and {{haptics}} haptics, try them while typing, and download any of them as a WAV file."}}
+{{head title="Listen · @hugocxl/sounds" canonical="listen.html" description="Play all {{count}} @hugocxl/sounds recordings and {{haptics}} haptics, try them while typing, and download any MP3 sprite."}}
 </head>
 <body class="ds" data-layout="plain">
 {{masthead}}
@@ -6,26 +6,26 @@
     <article class="ds-column ds-opening">
       <hgroup class="ds-title">
         <h1>Listen</h1>
-        <p>Every sound, on press</p>
+        <p>Every sound, on press and release</p>
       </hgroup>
       <ul class="ds-meta">
         <li class="ds-label">{{count}} sounds</li>
         <li class="ds-label">{{haptics}} haptics</li>
       </ul>
       <section class="ds-section">
-        <p>Press a sound to hear it the way your interface will play it. <span class="ds-muted">Each play varies a little in pitch and level, and the WAV download is the steady version.</span></p>
+        <p>Press and release any sound to hear both sides of the switch. <span class="ds-muted">Each click picks a different recorded sample from the sprite, and every MP3 is downloadable directly.</span></p>
       </section>
 {{sounds}}
       <section class="ds-section" id="haptics">
         <h2>Haptics</h2>
-        <p>Each iOS-style haptic plays its sound, and vibrates on devices that can. <span class="ds-muted">Use them when you think in feedback rather than in sounds.</span></p>
+        <p>Each iOS-style haptic plays its mapped recording, and vibrates on devices that can. <span class="ds-muted">Use them when you think in feedback rather than in sounds.</span></p>
         <div class="site-options">
 {{haptic-buttons}}
         </div>
       </section>
       <section class="ds-section" id="typing">
         <h2>Typing</h2>
-        <p>Keys play <code>type</code>, the space bar and Enter have their own sounds, and every key plays <code>type-up</code> when it is released.</p>
+        <p>Keys play <code>hi75-soft</code>, Space plays <code>hi75-space</code>, Enter and Backspace play <code>halo-shift</code>, and every key plays its matching release on <code>keyup</code>.</p>
         <div class="ds-input site-typing">
           <input type="text" id="typing-field" aria-label="Type to hear the keys" placeholder="Type to hear the keys" autocomplete="off" spellcheck="false">
         </div>

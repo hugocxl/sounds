@@ -1,33 +1,40 @@
 # @hugocxl/sounds
 
-### Small sounds. A lot of feel.
+### Real clicks. A lot of feel.
 
-Tactile interface sounds for the things you build, synthesized live with Web Audio.
-They need no audio files and weigh only a few kilobytes.
+55 multi-sampled tactile button, keyboard, mouse, gamepad, and toggle recordings
+for the web and Apple platforms, powered by Josh W. Comeau's
+[Button Sounds](https://buttons.joshwcomeau.com) (MIT).
+
+Each sound ships as a bundled MP3 sprite with 4 to 8 recorded press and release
+samples, played through Web Audio (on the web) or `AVAudioEngine` (in Swift) so
+repeated presses never sound identical.
 
 ```ts
-import { play, haptic } from "@hugocxl/sounds";
+import { press, release, haptic } from "@hugocxl/sounds";
 
-button.addEventListener("pointerdown", () => play("down"));
+button.addEventListener("pointerdown", () => press("uhk-soft"));
+button.addEventListener("pointerup", () => release("uhk-soft"));
 haptic("success");
 ```
 
-Every sound is plain data in [`catalog.ts`](packages/sounds/src/catalog.ts): a few
-noise and tone layers that are easy to read, tweak and port to Swift.
+Every sound is cataloged in [`catalog.ts`](packages/sounds/src/catalog.ts),
+and `Sources/Sounds/Catalog.swift` is generated from it so JS and Swift stay in
+exact sync.
 
 ## Develop
 
 ```sh
-npm install
+pnpm install
 pnpm run dev          # website at http://localhost:4321
-pnpm test             # build the package, check the catalog and what npm ships
+pnpm test             # build the package, check the catalog, Swift sync and npm files
+pnpm run test:swift   # Swift tests (macOS)
 pnpm run pack:check   # list the files a publish would include
 ```
 
 The website follows [@hugocxl/design-system](https://hugocxl.github.io/stack/design-system/).
 `scripts/build-site.mjs` builds it from `website/` and `docs/USAGE.md` into `_site/`, and
-GitHub Pages deploys it after every release. The Listen page plays every sound and haptic,
-lets you try typing, and downloads any sound as a WAV file.
+GitHub Pages deploys it after every release.
 
 ## Release
 
@@ -48,4 +55,8 @@ Four libraries, designed to work as one.
 [hugocxl/stack](https://github.com/hugocxl/stack) sets up any project so every agent uses the
 four libraries the same way.
 
-The kit grew out of a study of the SPEC-01 interface sounds. See [docs/STUDY.md](docs/STUDY.md).
+## Credits
+
+All audio recordings are from [Button Sounds](https://buttons.joshwcomeau.com)
+by Josh W. Comeau (`joshwcomeau/button-sounds`), licensed under the MIT License.
+See [NOTICE](NOTICE).

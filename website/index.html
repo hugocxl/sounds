@@ -1,38 +1,38 @@
-{{head title="@hugocxl/sounds" canonical="" description="@hugocxl/sounds is a free set of {{count}} tactile interface sounds for the web, synthesized live with Web Audio."}}
+{{head title="@hugocxl/sounds" canonical="" description="@hugocxl/sounds is a free set of {{count}} multi-sampled tactile button and switch recordings for the web and Swift."}}
 </head>
 <body class="ds" data-layout="plain">
 {{masthead}}
   <main>
     <article class="ds-column ds-opening">
-      <h1 class="ds-statement">Small sounds that make every press <span class="ds-accent">feel real.</span></h1>
+      <h1 class="ds-statement">Real clicks that make every press <span class="ds-accent">feel alive.</span></h1>
       <ul class="ds-meta">
         <li class="ds-label"><span class="ds-dot" aria-hidden="true"></span>Version {{version}}</li>
         <li class="ds-label">{{count}} sounds</li>
         <li class="ds-label">{{haptics}} haptics</li>
       </ul>
       <section class="ds-section">
-        <p>@hugocxl/sounds is a free set of {{count}} tactile sounds for buttons, toggles, keys, menus and status. <span class="ds-muted">Every one is synthesized live with Web Audio, so there are no files to load and nothing plays the same way twice.</span></p>
+        <p>@hugocxl/sounds ships {{count}} professionally recorded, multi-sampled clicks, keys, switches and toggles from Josh W. Comeau's <a href="https://buttons.joshwcomeau.com/">Button Sounds</a>. <span class="ds-muted">Every sound bundles 4 to 8 press and release samples, so repeated interactions never sound robotic.</span></p>
       </section>
       <figure class="ds-wide">
         <div class="ds-media">{{vector tactile-feedback}}</div>
         <figcaption class="ds-caption"><span class="ds-label">Fig. 01 / Tactile feedback</span></figcaption>
       </figure>
-      <section class="ds-section" id="layers">
-        <h2>A click and a body</h2>
-        <p>Most sounds layer a bright burst of filtered noise over a short tone that falls in pitch. <span class="ds-muted">The noise is the plastic, the tone is the mass, and together they read as a real key going down.</span></p>
+      <section class="ds-section" id="multi-sampled">
+        <h2>Multi-sampled, never robotic</h2>
+        <p>One-shot audio files sound artificial the second time you click them. <span class="ds-muted">Each sprite carries 4 to 8 recordings of the same physical switch, picked at random on every play.</span></p>
       </section>
       <section class="ds-section" id="pairs">
-        <h2>Down and up</h2>
-        <p>A press and its release are different sounds. <span class="ds-muted">Going down is lower and louder, coming up is shorter and brighter, and a primary button lands a little heavier than the rest.</span></p>
+        <h2>Press and release</h2>
+        <p>Every recording includes both the key going down and coming back up. <span class="ds-muted">Play <code>press</code> on <code>pointerdown</code> and <code>release</code> on <code>pointerup</code>, or use <code>wireUp</code> to attach both in one call.</span></p>
       </section>
       <section class="ds-section" id="install">
         <h2>Works where you build</h2>
-        <p>Use it from plain JavaScript, React or any framework, and map the same haptics you know from iOS. <span class="ds-muted">The <a href="docs.html">docs</a> show how to wire an interface in a few lines.</span></p>
+        <p>Use it with zero runtime dependencies in plain JavaScript, React or Swift, and map the same haptics you know from iOS. <span class="ds-muted">The <a href="docs.html">docs</a> show how to wire an interface in a few lines.</span></p>
         <div class="ds-code"><pre tabindex="0"><code>npm install @hugocxl/sounds</code></pre><button type="button">Copy</button></div>
       </section>
       <section class="ds-section" id="license">
         <h2>Free to use</h2>
-        <p>The sounds and the code are free for personal and commercial work under the MIT license. <span class="ds-muted">The <a href="docs.html#credits-and-license">docs</a> credit where they started.</span></p>
+        <p>The code and all {{count}} recordings are MIT licensed. <span class="ds-muted">All audio files are from <a href="https://buttons.joshwcomeau.com/">Button Sounds</a> by Josh W. Comeau — see <a href="docs.html#credits-and-license">credits and license</a>.</span></p>
       </section>
       <a class="ds-button" href="listen.html">{{icon play-triangle}}Listen to all {{count}} sounds</a>
     </article>

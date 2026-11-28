@@ -1,6 +1,6 @@
 # Docs
 
-Add tactile sounds to any web interface in a few lines. Every sound is synthesized in the browser, so there are no files to host.
+Add real, multi-sampled tactile sounds to any web interface in a few lines. Every sound is a bundled MP3 sprite with 4 to 8 recorded press and release samples from Josh W. Comeau's [Button Sounds](https://buttons.joshwcomeau.com).
 
 ## Install
 
@@ -8,62 +8,80 @@ Add tactile sounds to any web interface in a few lines. Every sound is synthesiz
 npm install @hugocxl/sounds
 ```
 
-The package has no dependencies and works with any bundler, in plain JavaScript, React, Vue, Svelte or anything else that runs in a browser.
+The package has zero runtime dependencies and works with any bundler, in plain JavaScript, React, Vue, Svelte or anything else that runs in a browser.
 
 ## Play a sound
 
-Call `play` with the name of a sound.
+Call `press` on `pointerdown` and `release` on `pointerup`, or `play` for a one-shot press.
 
 ```ts
-import { play } from "@hugocxl/sounds";
+import { press, release } from "@hugocxl/sounds";
 
-button.addEventListener("pointerdown", () => play("down"));
-button.addEventListener("pointerup", () => play("up"));
+button.addEventListener("pointerdown", () => press("uhk-soft"));
+button.addEventListener("pointerup", () => release("uhk-soft"));
+```
+
+Or use `wireUp` to preload the sprite and attach both `pointerdown` and `pointerup` listeners at once:
+
+```ts
+import { wireUp } from "@hugocxl/sounds";
+
+const unwire = wireUp(button, "hi75-medium", { pitchVariation: 0.08 });
 ```
 
 Browsers only start audio after the visitor interacts with the page, so play the first sound from an event handler such as `pointerdown`, `click` or `keydown`. Importing the package during server rendering is safe: nothing happens until a sound plays.
 
-## Choose the sound
+## Recommended pairings
 
-| Group | Sound | Use it for |
-| --- | --- | --- |
-| Press | `down`, `up` | A button going down and coming back up |
-| Press | `down-primary` | The main button, a little heavier |
-| Latch | `latch-down`, `latch-up` | Checkboxes, switches and toggles |
-| Selection | `tick` | Sliders, wheels, tabs and segmented controls |
-| Selection | `blip` | A selection moving through a list or a screen |
-| Typing | `type`, `type-space`, `type-big`, `type-up` | Keys in a text field. `type-big` is for Enter, Backspace, Delete and Tab |
-| Overlay | `open` | A menu, popover or dialog opening |
-| Status | `success`, `warning`, `error` | The result of an action |
+All 55 recorded sounds are available on the [Listen](listen.html) page. Here are solid defaults for common interface controls:
+
+| Control or moment | Sound |
+| --- | --- |
+| Standard button | `press("uhk-soft")` on `pointerdown`, `release("uhk-soft")` on `pointerup` |
+| Primary button | `press("hi75-medium")` on `pointerdown`, `release("hi75-medium")` on `pointerup` |
+| Checkbox, switch, toggle | `play("guitar-toggle-on")` when on, `play("guitar-toggle-off")` when off |
+| Slider detent, knob, tab, segmented control | `play("hi75-knob")` |
+| Selection moving in a list | `play("mx-master-3")` |
+| Typing in a text field | `hi75-soft` for keys, `hi75-space` for Space, `halo-shift` for Enter/Backspace/Tab |
+| Dialog, menu, or drawer opening | `play("lock-open")` (and `play("lock-closed")` when closing) |
+| Action results | `play("tonal-on")` for success, `play("synth-on")` for warning, `play("tonal-off")` for error |
 
 ## Haptics
 
-If you already think in iOS haptics, call `haptic` instead. It plays the matching sound and vibrates on devices that support it.
+If you already think in iOS haptics, call `haptic` instead. It plays a matching recorded sound and vibrates on devices that support it.
 
 ```ts
 import { haptic } from "@hugocxl/sounds";
 
-haptic("selection"); // tick
-haptic("medium");    // down-primary
-haptic("success");   // success
+haptic("selection"); // hi75-knob
+haptic("light");     // uhk-soft
+haptic("medium");    // hi75-medium
+haptic("heavy");     // hi75-hard
+haptic("rigid");     // guitar-toggle-on
+haptic("soft");      // guitar-toggle-off
+haptic("success");   // tonal-on
+haptic("warning");   // synth-on
+haptic("error");     // tonal-off
 ```
-
-The kinds are `selection`, `light`, `medium`, `heavy`, `rigid`, `soft`, `success`, `warning` and `error`.
 
 ## Typing
 
-Give a text field the sound of a keyboard.
+Give a text field the sound of a real mechanical keyboard.
 
 ```ts
-import { play } from "@hugocxl/sounds";
+import { press, release } from "@hugocxl/sounds";
 
 input.addEventListener("keydown", (event) => {
-  if (event.repeat) return play("tick");
-  if (event.key === " ") play("type-space");
-  else if (["Enter", "Backspace", "Delete", "Tab"].includes(event.key)) play("type-big");
-  else if (event.key.length === 1) play("type");
+  if (event.repeat) return press("hi75-knob");
+  if (event.key === " ") press("hi75-space");
+  else if (["Enter", "Backspace", "Delete", "Tab"].includes(event.key)) press("halo-shift");
+  else if (event.key.length === 1) press("hi75-soft");
 });
-input.addEventListener("keyup", () => play("type-up"));
+input.addEventListener("keyup", (event) => {
+  if (event.key === " ") release("hi75-space");
+  else if (["Enter", "Backspace", "Delete", "Tab"].includes(event.key)) release("halo-shift");
+  else if (event.key.length === 1) release("hi75-soft");
+});
 ```
 
 ## In React
@@ -71,15 +89,30 @@ input.addEventListener("keyup", () => play("type-up"));
 Sounds are plain function calls, so they need no provider or hook.
 
 ```tsx
-import { play } from "@hugocxl/sounds";
+import { press, release } from "@hugocxl/sounds";
 
 export function SaveButton({ onSave }) {
   return (
-    <button onPointerDown={() => play("down-primary")} onPointerUp={() => play("up")} onClick={onSave}>
+    <button
+      onPointerDown={() => press("hi75-medium")}
+      onPointerUp={() => release("hi75-medium")}
+      onClick={onSave}
+    >
       Save
     </button>
   );
 }
+```
+
+## Preloading and custom asset paths
+
+By default, `.mp3` sprites resolve relative to the package's bundled `assets/` folder (which Vite, Webpack 5, Astro, and native ESM handle automatically). If you copy the MP3 files into your own `public/sounds/` directory, point the engine at it once on startup:
+
+```ts
+import { setBaseUrl, preload } from "@hugocxl/sounds";
+
+setBaseUrl("/sounds/");
+preload("uhk-soft");
 ```
 
 ## Volume and mute
@@ -93,47 +126,6 @@ setEnabled(false); // mute every sound, for example from a setting
 
 Respect visitors who turn sound off: keep the choice in your own settings and call `setEnabled` when the page loads.
 
-## Make your own
-
-Every sound is a list of layers. A `noise` layer is a burst of white noise through a filter, the click. A `tone` layer is an oscillator gliding from `freq` to `to`, the body. Pass your own to `play`.
-
-```ts
-import { play, sounds } from "@hugocxl/sounds";
-
-play({
-  layers: [
-    { kind: "noise", freq: 3000, q: 1, level: 0.3, decay: 0.02 },
-    { kind: "tone", freq: 240, to: 150, level: 0.4, decay: 0.05 },
-  ],
-});
-
-console.log(sounds.down.layers); // start from an existing sound
-```
-
-| Field | Layer | Meaning |
-| --- | --- | --- |
-| `at` | both | Delay from the start of the sound, in seconds |
-| `freq` | both | Filter frequency for noise, start pitch for a tone, in hertz |
-| `to` | tone | End pitch, reached at the end of the decay |
-| `filter` | noise | A biquad filter type, `bandpass` by default |
-| `q` | noise | How narrow the filter is. High values ring like a spring |
-| `wave` | tone | `sine` by default, or `square`, `triangle` or `sawtooth` |
-| `level` | both | Peak loudness, usually below 0.5 |
-| `attack` | tone | Seconds to reach the peak, 0.001 by default |
-| `decay` | both | Seconds to fall to silence |
-
-## Export audio files
-
-`toWav` renders any sound, without the play-to-play variation, into a WAV file. Use it for native apps, videos or design tools.
-
-```ts
-import { toWav } from "@hugocxl/sounds";
-
-const blob = await toWav("success");
-```
-
-The [Listen](listen.html) page downloads every sound this way.
-
 ## Credits and license
 
-The code and the sounds are MIT licensed. The catalog grew out of a study of the interface sounds of [SPEC-01](https://spec-01.vercel.app), and the [study notes](https://github.com/hugocxl/stack/blob/main/sounds/docs/STUDY.md) describe what was learned from it.
+The code and the sounds are MIT licensed. All 55 multi-sampled audio recordings are from [Button Sounds](https://buttons.joshwcomeau.com) by Josh W. Comeau (`joshwcomeau/button-sounds`), Copyright (c) 2026-present Josh Comeau.

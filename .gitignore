@@ -1,6 +1,7 @@
 node_modules
 dist
 _site
+packages/sounds/assets
 packages/sounds/LICENSE
 packages/sounds/NOTICE
 *.tgz

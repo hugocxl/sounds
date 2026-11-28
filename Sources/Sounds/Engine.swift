@@ -7,172 +7,112 @@ import Foundation
     import AppKit
 #endif
 
-// The Swift port of @hugocxl/sounds' Web Audio engine: the same layers, filters and envelopes,
-// synthesized natively. Nothing is a file; every play is rendered fresh, with the same small
-// variation the web engine adds, so repeats never sound identical.
+// Native playback engine for @hugocxl/sounds. Plays multi-sampled MP3 sprites
+// recorded by Josh W. Comeau (https://buttons.joshwcomeau.com, MIT License),
+// bundled in Resources/. Each sprite holds 4–8 press/release pairs on a 1s grid.
 
-/// One layer of a sound: a burst of filtered noise or a gliding oscillator.
-public enum DSSoundLayer: Sendable, Hashable {
-    public enum Filter: String, Sendable { case bandpass, highpass, lowpass }
-    public enum Wave: String, Sendable { case sine, triangle, square, sawtooth }
+/// The two moments a button or switch makes a sound.
+public enum DSSoundVariant: String, CaseIterable, Sendable {
+    case press
+    case release
 
-    /// White noise through one biquad filter, rising in 0.8ms and falling over `decay` seconds.
-    case noise(at: Double, filter: Filter, frequency: Double, q: Double, level: Double, decay: Double)
-    /// An oscillator gliding from `frequency` to `to` over `decay` seconds.
-    case tone(
-        at: Double, wave: Wave, frequency: Double, to: Double, level: Double, decay: Double,
-        attack: Double)
+    /// Offset within each 1-second sprite slot, in seconds.
+    public var slotOffset: Double { self == .press ? 0.0 : 0.2 }
 
-    var start: Double {
-        switch self {
-        case .noise(let at, _, _, _, _, _), .tone(let at, _, _, _, _, _, _): return at
-        }
-    }
-
-    var decay: Double {
-        switch self {
-        case .noise(_, _, _, _, _, let decay), .tone(_, _, _, _, _, let decay, _): return decay
-        }
-    }
+    /// Slice duration, in seconds.
+    public var duration: Double { self == .press ? 0.19 : 0.79 }
 }
 
-/// A sound as data: its group, what it is for and its layers.
+/// Metadata for one recorded sound sprite.
 public struct DSSoundDefinition: Sendable, Hashable {
     public let group: DSSoundGroup
+    public let title: String
     public let description: String
-    public let layers: [DSSoundLayer]
+    /// Number of recorded press/release sample pairs in the sprite.
+    public let samples: Int
 
-    public init(group: DSSoundGroup, description: String = "", layers: [DSSoundLayer]) {
+    public init(group: DSSoundGroup, title: String, description: String = "", samples: Int) {
         self.group = group
+        self.title = title
         self.description = description
-        self.layers = layers
+        self.samples = samples
     }
 
-    /// Length in seconds, tails included.
-    public var duration: Double { layers.map { $0.start + $0.decay + 0.02 }.max() ?? 0 }
+    /// Compute the sprite start offset and duration (in seconds) for a sample index.
+    public func slice(variant: DSSoundVariant = .press, sampleIndex: Int = 0) -> (
+        offset: Double, duration: Double, index: Int
+    ) {
+        let count = max(1, samples)
+        let index = ((sampleIndex % count) + count) % count
+        let base = Double(index + 1)
+        return (base + variant.slotOffset, variant.duration, index)
+    }
 }
 
-/// Renders sounds to samples, exactly as the web engine schedules them.
-public enum DSSoundSynth {
-    public static let sampleRate: Double = 48_000
+/// Decodes and slices bundled MP3 sprites into PCM buffers.
+public enum DSSoundSprite {
+    /// Locate the bundled `.mp3` file for a sound.
+    public static func url(for sound: DSSound) -> URL? {
+        Bundle.module.url(forResource: sound.rawValue, withExtension: "mp3")
+    }
 
-    /// Mono samples for a sound. `humanize` adds the web engine's per-play variation.
-    public static func render(_ sound: DSSoundDefinition, gain: Double = 1, humanize: Bool = false)
-        -> [Float]
-    {
-        var generator = SystemRandomNumberGenerator()
-        let count = Int((sound.duration * sampleRate).rounded(.up))
-        var out = [Float](repeating: 0, count: count)
-        func vary(_ amount: Double) -> Double {
-            humanize ? 1 + Double.random(in: -amount...amount, using: &generator) : 1
+    /// Decode a full sprite `.mp3` into a PCM buffer.
+    public static func decode(_ sound: DSSound) -> AVAudioPCMBuffer? {
+        guard let url = url(for: sound),
+            let file = try? AVAudioFile(forReading: url)
+        else { return nil }
+        let format = file.processingFormat
+        let capacity = AVAudioFrameCount(file.length)
+        guard capacity > 0,
+            let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity)
+        else { return nil }
+        do {
+            try file.read(into: buffer)
+            return buffer
+        } catch {
+            return nil
         }
-        for layer in sound.layers {
-            switch layer {
-            case .noise(let at, let filter, let frequency, let q, let level, let decay):
-                var biquad = Biquad(filter, frequency: frequency * vary(0.06), q: q, sampleRate: sampleRate)
-                let peak = level * vary(0.15)
-                write(into: &out, start: at, decay: decay, level: peak, attack: 8e-4) { _ in
-                    biquad.process(Double.random(in: -1...1, using: &generator))
-                }
-            case .tone(let at, let wave, let frequency, let to, let level, let decay, let attack):
-                let from = frequency * vary(0.04)
-                let end = max(20, to / frequency * from)
-                var phase = 0.0
-                let peak = level * vary(0.12)
-                write(into: &out, start: at, decay: decay, level: peak, attack: attack) { t in
-                    let progress = min(1, t / decay)
-                    let hz = from * pow(end / from, progress)
-                    phase += hz / sampleRate
-                    phase -= phase.rounded(.down)
-                    return oscillator(wave, phase)
-                }
+    }
+
+    /// Slice one press or release sample out of a decoded sprite buffer.
+    public static func slice(
+        _ buffer: AVAudioPCMBuffer,
+        definition: DSSoundDefinition,
+        variant: DSSoundVariant = .press,
+        sampleIndex: Int = 0,
+        gain: Double = 1
+    ) -> AVAudioPCMBuffer? {
+        let (offset, duration, _) = definition.slice(variant: variant, sampleIndex: sampleIndex)
+        let sampleRate = buffer.format.sampleRate
+        let startFrame = Int(offset * sampleRate)
+        let totalFrames = Int(buffer.frameLength)
+        guard startFrame < totalFrames else { return nil }
+        let requested = Int((duration * sampleRate).rounded(.up))
+        let count = min(requested, totalFrames - startFrame)
+        guard count > 0,
+            let out = AVAudioPCMBuffer(
+                pcmFormat: buffer.format, frameCapacity: AVAudioFrameCount(count)),
+            let srcChannels = buffer.floatChannelData,
+            let dstChannels = out.floatChannelData
+        else { return nil }
+        out.frameLength = AVAudioFrameCount(count)
+        let channelCount = Int(buffer.format.channelCount)
+        let scale = Float(gain)
+        for ch in 0..<channelCount {
+            let src = srcChannels[ch].advanced(by: startFrame)
+            let dst = dstChannels[ch]
+            if scale == 1 {
+                dst.update(from: src, count: count)
+            } else {
+                for i in 0..<count { dst[i] = src[i] * scale }
             }
         }
-        if gain != 1 { for i in out.indices { out[i] *= Float(gain) } }
         return out
     }
-
-    /// Writes one layer: its signal through the linear attack and exponential decay envelope.
-    private static func write(
-        into out: inout [Float], start: Double, decay: Double, level: Double, attack: Double,
-        signal: (Double) -> Double
-    ) {
-        let first = Int(start * sampleRate)
-        let last = min(out.count, Int(((start + decay + 0.02) * sampleRate).rounded(.up)))
-        guard first < last, level > 0 else { return }
-        let floor = 1e-4
-        for index in first..<last {
-            let t = Double(index - first) / sampleRate
-            let envelope: Double
-            if t < attack {
-                envelope = level * t / attack
-            } else if t < decay {
-                envelope = level * pow(floor / level, (t - attack) / max(decay - attack, 1e-6))
-            } else {
-                envelope = floor
-            }
-            out[index] += Float(signal(t) * envelope)
-        }
-    }
-
-    private static func oscillator(_ wave: DSSoundLayer.Wave, _ phase: Double) -> Double {
-        switch wave {
-        case .sine: return sin(2 * .pi * phase)
-        case .triangle: return 1 - 4 * abs(phase - 0.5)
-        case .square: return phase < 0.5 ? 1 : -1
-        case .sawtooth: return 2 * phase - 1
-        }
-    }
-
-    /// The Web Audio biquad (Audio EQ Cookbook), with Web Audio's Q conventions.
-    private struct Biquad {
-        var b0 = 0.0, b1 = 0.0, b2 = 0.0, a1 = 0.0, a2 = 0.0
-        var x1 = 0.0, x2 = 0.0, y1 = 0.0, y2 = 0.0
-
-        init(_ filter: DSSoundLayer.Filter, frequency: Double, q: Double, sampleRate: Double) {
-            let w0 = 2 * .pi * min(frequency, sampleRate / 2 - 1) / sampleRate
-            let cosw = cos(w0)
-            var a0 = 1.0
-            switch filter {
-            case .bandpass:
-                let alpha = sin(w0) / (2 * max(q, 1e-4))
-                b0 = alpha
-                b1 = 0
-                b2 = -alpha
-                a0 = 1 + alpha
-                a1 = -2 * cosw
-                a2 = 1 - alpha
-            case .highpass, .lowpass:
-                // Web Audio gives low- and highpass Q in decibels.
-                let alpha = sin(w0) / (2 * pow(10, q / 20))
-                let sign = filter == .highpass ? -1.0 : 1.0
-                b1 = filter == .highpass ? -(1 + cosw) : 1 - cosw
-                b0 = (1 - sign * cosw) / 2
-                b2 = b0
-                a0 = 1 + alpha
-                a1 = -2 * cosw
-                a2 = 1 - alpha
-            }
-            b0 /= a0
-            b1 /= a0
-            b2 /= a0
-            a1 /= a0
-            a2 /= a0
-        }
-
-        mutating func process(_ x: Double) -> Double {
-            let y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
-            x2 = x1
-            x1 = x
-            y2 = y1
-            y1 = y
-            return y
-        }
-    }
 }
 
-/// Plays interface sounds. Sound confirms what the hand did: a press, a toggle, a detent, a
-/// key, an overlay opening, the result of an action. It never carries information alone, and
+/// Plays recorded interface sounds. Sound confirms what the hand did: a press, a toggle, a detent,
+/// a key, an overlay opening, the result of an action. It never carries information alone, and
 /// people can turn it off with `isEnabled`.
 public final class DSSounds: @unchecked Sendable {
     public static let shared = DSSounds()
@@ -180,11 +120,12 @@ public final class DSSounds: @unchecked Sendable {
     private let lock = NSLock()
     private var engine: AVAudioEngine?
     private var players: [AVAudioPlayerNode] = []
+    private var playerFormat: AVAudioFormat?
     private var next = 0
+    private var cache: [DSSound: AVAudioPCMBuffer] = [:]
+    private var lastIndex: [String: Int] = [:]
     private var _enabled = true
     private var _volume = 0.55
-    private let format = AVAudioFormat(
-        standardFormatWithSampleRate: DSSoundSynth.sampleRate, channels: 1)!
 
     /// Whether sounds play. On by default; offer people a setting.
     public var isEnabled: Bool {
@@ -198,26 +139,41 @@ public final class DSSounds: @unchecked Sendable {
         set { lock.withLock { _volume = min(1, max(0, newValue)) } }
     }
 
-    /// Play a sound now. Returns at once and never throws.
-    public func play(_ sound: DSSound) { play(sound.definition) }
+    /// Decode and cache a sound sprite ahead of time so the first press has zero I/O latency.
+    public func preload(_ sound: DSSound) {
+        _ = cachedBuffer(for: sound)
+    }
 
-    /// Play your own layers.
-    public func play(_ definition: DSSoundDefinition) {
+    /// Play a sound now. Returns at once and never throws.
+    public func play(
+        _ sound: DSSound,
+        variant: DSSoundVariant = .press,
+        sampleIndex: Int? = nil
+    ) {
         let (enabled, volume) = lock.withLock { (_enabled, _volume) }
         guard enabled, volume > 0 else { return }
-        let samples = DSSoundSynth.render(definition, gain: volume, humanize: true)
-        guard !samples.isEmpty,
-            let buffer = AVAudioPCMBuffer(
-                pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count)),
-            let channel = buffer.floatChannelData?[0]
+        guard let full = cachedBuffer(for: sound) else { return }
+        let index = pickIndex(for: sound, variant: variant, explicit: sampleIndex)
+        guard
+            let slice = DSSoundSprite.slice(
+                full, definition: sound.definition, variant: variant, sampleIndex: index,
+                gain: volume)
         else { return }
-        buffer.frameLength = AVAudioFrameCount(samples.count)
-        samples.withUnsafeBufferPointer { channel.update(from: $0.baseAddress!, count: samples.count) }
         lock.withLock {
-            guard let player = player() else { return }
-            player.scheduleBuffer(buffer, at: nil, options: .interrupts)
+            guard let player = player(matching: slice.format) else { return }
+            player.scheduleBuffer(slice, at: nil, options: .interrupts)
             if !player.isPlaying { player.play() }
         }
+    }
+
+    /// Play the press (down) variant of a sound.
+    public func press(_ sound: DSSound, sampleIndex: Int? = nil) {
+        play(sound, variant: .press, sampleIndex: sampleIndex)
+    }
+
+    /// Play the release (up) variant of a sound.
+    public func release(_ sound: DSSound, sampleIndex: Int? = nil) {
+        play(sound, variant: .release, sampleIndex: sampleIndex)
     }
 
     /// Play the sound for a haptic, and tap the trackpad or the device where it can.
@@ -247,9 +203,32 @@ public final class DSSounds: @unchecked Sendable {
         #endif
     }
 
+    private func cachedBuffer(for sound: DSSound) -> AVAudioPCMBuffer? {
+        if let existing = lock.withLock({ cache[sound] }) { return existing }
+        guard let decoded = DSSoundSprite.decode(sound) else { return nil }
+        lock.withLock { cache[sound] = decoded }
+        return decoded
+    }
+
+    private func pickIndex(for sound: DSSound, variant: DSSoundVariant, explicit: Int?) -> Int {
+        if let explicit { return explicit }
+        let count = sound.definition.samples
+        guard count > 1 else { return 0 }
+        let key = "\(sound.rawValue):\(variant.rawValue)"
+        return lock.withLock {
+            let prev = lastIndex[key]
+            var next = Int.random(in: 0..<count)
+            if next == prev { next = (next + 1 + Int.random(in: 0..<(count - 1))) % count }
+            lastIndex[key] = next
+            return next
+        }
+    }
+
     /// A round-robin pool of players, so overlapping sounds never cut each other off.
-    private func player() -> AVAudioPlayerNode? {
-        if engine == nil {
+    private func player(matching format: AVAudioFormat) -> AVAudioPlayerNode? {
+        if engine == nil || playerFormat != format {
+            engine?.stop()
+            players.removeAll()
             let engine = AVAudioEngine()
             for _ in 0..<6 {
                 let node = AVAudioPlayerNode()
@@ -259,6 +238,7 @@ public final class DSSounds: @unchecked Sendable {
             }
             engine.prepare()
             self.engine = engine
+            self.playerFormat = format
         }
         guard let engine else { return nil }
         if !engine.isRunning {
@@ -271,5 +251,13 @@ public final class DSSounds: @unchecked Sendable {
 
 extension DSSound {
     /// Play this sound with the shared player.
-    public func play() { DSSounds.shared.play(self) }
+    public func play(_ variant: DSSoundVariant = .press) {
+        DSSounds.shared.play(self, variant: variant)
+    }
+
+    /// Play the press (down) variant of this sound.
+    public func press() { DSSounds.shared.press(self) }
+
+    /// Play the release (up) variant of this sound.
+    public func release() { DSSounds.shared.release(self) }
 }

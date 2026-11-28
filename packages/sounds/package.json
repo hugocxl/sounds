@@ -1,10 +1,11 @@
 {
   "name": "@hugocxl/sounds",
   "version": "0.1.0",
-  "description": "Tactile interface sounds for the web, synthesized live with Web Audio. No audio files.",
+  "description": "55 multi-sampled tactile button and switch sounds for the web, powered by Web Audio.",
   "keywords": [
     "sounds",
     "ui sounds",
+    "button sounds",
     "interface",
     "haptics",
     "feedback",
@@ -16,6 +17,7 @@
   "sideEffects": false,
   "files": [
     "dist",
+    "assets",
     "skills",
     "LICENSE",
     "NOTICE",
@@ -27,6 +29,7 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./assets/*": "./assets/*",
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
@@ -44,7 +47,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc -p .",
+    "build": "rm -rf dist assets && tsc -p . && mkdir -p assets && cp ../../Sources/Sounds/Resources/*.mp3 assets/",
     "prepack": "cp ../../LICENSE ../../NOTICE . && pnpm run build"
   }
 }

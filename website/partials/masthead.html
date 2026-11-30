@@ -1,15 +1,19 @@
   <header class="ds-masthead">
-    <nav class="ds-label site-stack" aria-label="The @hugocxl stack">
-      <a href="../">Stack</a>
-      <a href="../design-system/">Design system</a>
-      <a href="../icons/">Icons</a>
-      <a href="../vectors/">Vectors</a>
-      <a href="../sounds/" aria-current="true">Sounds</a>
-      <a href="../brand/">Brand</a>
+    <a class="ds-wordmark" href="../">@hugocxl</a>
+    <nav class="site-stack" aria-label="The @hugocxl stack">
+      <details class="ds-menu">
+        <summary>{{icon audio-lines}}Sounds{{icon chevron-down}}</summary>
+        <div class="ds-menu-panel">
+          <a href="../design-system/">{{icon swatch-palette}}<strong>Design system</strong><small>Type, color, space and components</small></a>
+          <a href="../brand/">{{icon fingerprint}}<strong>Brand</strong><small>Voice, naming and the rules</small></a>
+          <a href="../icons/">{{icon shapes}}<strong>Icons</strong><small>Label what people can do</small></a>
+          <a href="../vectors/">{{icon pen-tool}}<strong>Vectors</strong><small>Illustrate what you mean</small></a>
+          <a href="../sounds/" aria-current="page">{{icon audio-lines}}<strong>Sounds</strong><small>Confirm what the hand did</small></a>
+        </div>
+      </details>
+      <a href="listen.html">{{icon headphones}}Listen</a>
+      <a href="docs.html">{{icon book-open}}Docs</a>
     </nav>
-    <a class="ds-wordmark" href="./">@hugocxl/sounds</a>
-    <a href="listen.html">Listen</a>
-    <a href="docs.html">Docs</a>
     <a href="https://github.com/hugocxl/stack/tree/main/sounds">GitHub</a>
     <button class="ds-theme" type="button" data-ds-theme aria-label="Switch theme">{{icon contrast}}</button>
   </header>

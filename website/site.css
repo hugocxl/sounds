@@ -47,9 +47,7 @@
   border: 0;
   color: var(--ds-muted);
   background: transparent;
-  font: 400 var(--ds-size-label)/1.5 var(--ds-mono);
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  font: 400 var(--ds-size-label)/1.5 var(--ds-sans);
   cursor: pointer;
 }
 .site-text-button:hover { color: var(--ds-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em }
@@ -62,9 +60,3 @@
 }
 
 /* ─── Stack navigation ───────────────────────────────────────────────── */
-/* The sections of hugocxl.github.io/stack/ as a row of labels above the wordmark,
-   the same on every site of the stack. The current section is in ink. */
-.ds-masthead { flex-wrap: wrap; row-gap: 0 }
-.site-stack { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 0 var(--ds-space-5) }
-.site-stack a[aria-current] { color: var(--ds-ink) }
-@media (max-width: 480px) { .site-stack { column-gap: var(--ds-space-3) } }

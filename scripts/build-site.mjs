@@ -121,9 +121,13 @@ cpSync("packages/sounds/assets", `${out}/assets`, { recursive: true });
 cpSync("website/site.css", `${out}/site.css`);
 await build({ entryPoints: ["website/site.ts"], bundle: true, format: "esm", minify: true, outfile: `${out}/site.js`, logLevel: "warning" });
 
+// Mark the page's own link in the library's local nav.
+const markCurrent = (html, page) =>
+  html.replace(/<nav class="ds-subnav"[\s\S]*?<\/nav>/, (nav) =>
+    nav.replace(`href="${page === "index.html" ? "./" : page}">`, (link) => link.replace(">", ' aria-current="page">')));
 const values = { ...facts, sounds: soundSections, "haptic-buttons": hapticButtons, docs, "docs-title": escape(docsTitle) };
 for (const page of ["index.html", "listen.html", "docs.html"]) {
-  writeFileSync(`${out}/${page}`, await render(read(`website/${page}`), values));
+  writeFileSync(`${out}/${page}`, markCurrent(await render(read(`website/${page}`), values), page));
 }
 writeFileSync(`${out}/.nojekyll`, "");
 console.log(`Built site with ${facts.count} sounds and ${facts.haptics} haptics.`);

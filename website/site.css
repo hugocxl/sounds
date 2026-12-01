@@ -60,3 +60,31 @@
 }
 
 /* ─── Stack navigation ───────────────────────────────────────────────── */
+
+/* ─── Home: sound pads in a bento tile ───────────────────────────────── */
+.site-pad-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-space-2); margin-top: var(--ds-space-4) }
+.site-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  min-height: 4.5rem;
+  padding: var(--ds-space-3);
+  border: 1px solid var(--ds-rule);
+  border-radius: var(--ds-radius-field);
+  color: var(--ds-ink);
+  background: var(--ds-canvas);
+  font: 500 var(--ds-size-small)/1.2 var(--ds-sans);
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.site-pad:hover { border-color: var(--ds-faint) }
+.site-pad:active { background: var(--ds-hover) }
+@media (prefers-reduced-motion: no-preference) {
+  .site-pad { transition: transform var(--ds-ease), background-color var(--ds-ease), border-color var(--ds-ease) }
+  .site-pad:active { transform: scale(.97) }
+}

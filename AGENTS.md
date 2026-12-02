@@ -4,7 +4,7 @@
 [Button Sounds](https://buttons.joshwcomeau.com) (MIT), published as one npm package
 (`packages/sounds`, TypeScript compiled to `dist/` with bundled MP3 sprites in `assets/`)
 and the `Sounds` library of the `hugocxlStack` Swift package (`Sources/Sounds`, declared
-in the monorepo root `Package.swift`). The website is in `website/`.
+in the monorepo root `Package.swift`). Its pages live in the stack website, `website/src/pages/sounds/`, built from `@hugocxl/components`.
 
 ## Layout
 
@@ -26,7 +26,7 @@ pnpm install
 pnpm run typecheck
 pnpm test               # builds, checks the catalog, Swift sync, the skill and what npm ships
 pnpm run test:swift     # Swift tests (macOS)
-pnpm run dev            # website at http://localhost:4321 — listen to every change
+pnpm run dev            # the stack website at http://localhost:4330/stack/sounds/
 ```
 
 ## The agent skill

@@ -26,15 +26,16 @@ exact sync.
 
 ```sh
 pnpm install
-pnpm run dev          # website at http://localhost:4321
+pnpm run dev          # the stack website at http://localhost:4330/stack/sounds/
 pnpm test             # build the package, check the catalog, Swift sync and npm files
 pnpm run test:swift   # Swift tests (macOS)
 pnpm run pack:check   # list the files a publish would include
 ```
 
 The website follows [@hugocxl/design-system](https://hugocxl.github.io/stack/design-system/).
-`scripts/build-site.mjs` builds it from `website/` and `docs/USAGE.md` into `_site/`, and
-GitHub Pages deploys it after every release.
+Its pages are part of the stack website (`website/` at the repository root), rendered by Astro
+from `@hugocxl/components` with `docs/USAGE.md` as the docs page, and GitHub Pages deploys it
+after every release.
 
 ## Release
 

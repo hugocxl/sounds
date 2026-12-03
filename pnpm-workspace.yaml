@@ -1,0 +1,9 @@
+packages:
+  - packages/*
+
+allowBuilds:
+  esbuild: true
+
+# Our own packages must install the moment they are released.
+minimumReleaseAgeExclude:
+  - '@hugocxl/*'

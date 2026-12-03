@@ -7,3 +7,5 @@ packages/sounds/NOTICE
 *.tgz
 .DS_Store
 release
+.build/
+.swiftpm/

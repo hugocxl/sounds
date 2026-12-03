@@ -21,6 +21,6 @@ haptic("success");
 - 4–8 recorded press/release pairs per sound so repeats never feel robotic.
 - Safe to import during SSR; audio only starts on a user gesture.
 
-Full documentation and interactive soundboard: https://hugocxl.github.io/stack/sounds/
+Full documentation: https://github.com/hugocxl/sounds/blob/main/docs/USAGE.md
 
 All audio recordings are Copyright (c) 2026-present Josh Comeau (MIT License). See `NOTICE`.

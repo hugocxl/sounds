@@ -107,7 +107,7 @@ Keep the visitor's choice in your own settings and call `setEnabled` when the pa
 
 ## Swift
 
-The `Sounds` library of the hugocxlStack Swift package bundles the exact same 55 MP3 sprites and plays them natively via `AVAudioEngine` (`Catalog.swift` is generated from `catalog.ts`, so the two never drift):
+The `Sounds` library (`.package(url: "https://github.com/hugocxl/sounds.git", from: "1.0.0")`, product `Sounds` of package `sounds`) bundles the exact same 55 MP3 sprites and plays them natively via `AVAudioEngine` (`Catalog.swift` is generated from `catalog.ts`, so the two never drift):
 
 ```swift
 import Sounds
@@ -126,4 +126,4 @@ With the `Components` library, set `.dsSounds(true)` at the root instead: button
 - No extra audio files or other sound libraries were added.
 - Sounds play only for direct actions, and the product has a way to turn them off.
 
-Full documentation: https://hugocxl.github.io/stack/sounds/docs.html
+Full documentation: https://github.com/hugocxl/sounds/blob/main/docs/USAGE.md

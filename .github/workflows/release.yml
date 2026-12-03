@@ -1,0 +1,78 @@
+name: Release
+on:
+  push:
+    branches: ['**']
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  lint:
+    uses: hugocxl/workflows/.github/workflows/reusable-ci.yml@main
+    with:
+      runs-on: ubuntu-latest
+      xcode-path: ''
+      check-hygiene: false
+      validate-command: 'true'
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm test
+  swift:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --filter SoundsTests
+      - run: xcodebuild -scheme Sounds -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/sounds-ios CODE_SIGNING_ALLOWED=NO build
+  # npm trusted publishing checks this file name (release.yml), so publishing stays in this workflow.
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [lint, package, swift]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Package release
+        id: package
+        run: node scripts/prepare-release.mjs
+      - name: Publish and verify the npm package
+        run: node scripts/publish-npm.mjs
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ steps.package.outputs.tag }}
+        run: bash scripts/publish-release.sh
+      # Swift Package Manager resolves plain semver tags. The run number is stable across
+      # retries and unique across pushes.
+      - name: Tag the Swift package
+        env:
+          TAG: 1.0.${{ github.run_number }}
+        run: |
+          if git rev-parse --verify "refs/tags/$TAG" >/dev/null 2>&1; then
+            test "$(git rev-parse "$TAG^{commit}")" = "$GITHUB_SHA"
+          else
+            git -c tag.gpgSign=false tag "$TAG" "$GITHUB_SHA"
+            git push origin "refs/tags/$TAG"
+          fi

@@ -36,13 +36,13 @@
   "types": "./dist/index.d.ts",
   "license": "MIT",
   "author": "Hugo Corta (https://hugocxl.me)",
-  "homepage": "https://hugocxl.github.io/stack/sounds/",
+  "homepage": "https://github.com/hugocxl/sounds#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/hugocxl/stack.git",
-    "directory": "sounds/packages/sounds"
+    "url": "https://github.com/hugocxl/sounds.git",
+    "directory": "packages/sounds"
   },
-  "bugs": "https://github.com/hugocxl/stack/issues",
+  "bugs": "https://github.com/hugocxl/sounds/issues",
   "publishConfig": {
     "access": "public"
   },

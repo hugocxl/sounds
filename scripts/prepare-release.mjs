@@ -4,9 +4,8 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-// Versions published before the package moved into the hugocxl/stack monorepo, whose run
-// numbers start again from 1.
-export const PREVIOUS_RELEASES = 5;
+// Versions published before this repository, whose workflow run numbers start again from 1.
+export const PREVIOUS_RELEASES = 19;
 
 // The workflow run number is stable across retries and unique across pushes.
 export function releaseVersion(runNumber) {
@@ -16,7 +15,7 @@ export function releaseVersion(runNumber) {
   return `0.1.${PREVIOUS_RELEASES + Number(runNumber)}`;
 }
 
-// Release tags share the monorepo, so each one names its package.
+// Release tags name the package, apart from the plain semver tags of the Swift package.
 export function releaseTag(version) {
   return `sounds-v${version}`;
 }

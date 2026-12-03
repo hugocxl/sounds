@@ -35,7 +35,7 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "license": "MIT",
-  "author": "Hugo Corta (https://hugocxl.me)",
+  "author": "Hugo Corta (https://hugocxl.com)",
   "homepage": "https://github.com/hugocxl/sounds#readme",
   "repository": {
     "type": "git",

@@ -32,8 +32,8 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - run: swift test --filter SoundsTests
-      - run: xcodebuild -scheme Sounds -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/sounds-ios CODE_SIGNING_ALLOWED=NO build
+      - run: xcodebuild -scheme sounds -destination 'platform=macOS' -derivedDataPath /tmp/sounds-macos -only-testing:SoundsTests test
+      - run: xcodebuild -scheme sounds -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/sounds-ios CODE_SIGNING_ALLOWED=NO build
   # npm trusted publishing checks this file name (release.yml), so publishing stays in this workflow.
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

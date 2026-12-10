@@ -10,6 +10,8 @@ Each sound ships as a bundled MP3 sprite with 4 to 8 recorded press and release
 samples, played through Web Audio (on the web) or `AVAudioEngine` (in Swift) so
 repeated presses never sound identical.
 
+Hear every sound and read the docs at **https://hugocxl.github.io/sounds/**.
+
 ```ts
 import { press, release, haptic } from "@hugocxl/sounds";
 

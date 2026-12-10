@@ -1,0 +1,110 @@
+{{head title="Sounds · Real clicks for the web and Apple platforms" canonical="" description="Hear every recorded button, keyboard, mouse, gamepad and toggle sound of @hugocxl/sounds, and add them to your interface on the web or in Swift."}}
+  <script type="module" src="play.js"></script>
+</head>
+<body class="ds" data-layout="plain">
+{{masthead}}
+  <main>
+  <div class="ds-bento">
+    <section class="ds-tile" data-kind="hero" data-span="12">
+      <span class="ds-label">@hugocxl/sounds</span>
+      <h1>Real clicks. <span class="ds-muted">A lot of feel.</span></h1>
+      <p>{{count}} recorded button, keyboard, mouse, gamepad and toggle sounds for the web and Apple platforms, from Josh W. Comeau’s Button Sounds.</p>
+      <p class="ds-actions"><a class="ds-button" href="#listen">{{icon volume}}Hear the sounds</a><a class="ds-more" href="docs.html">Read the docs{{icon arrow-right}}</a></p>
+    </section>
+
+    <section class="ds-section" aria-label="About the sounds">
+      <p>Every sound is a real recording. <span class="ds-muted">Each one ships as an MP3 sprite with 4 to 8 recorded press and release samples, so repeated presses never sound identical. On the web it plays through Web Audio, in Swift through AVAudioEngine.</span></p>
+    </section>
+
+    <section class="ds-tile" data-span="12" aria-label="What you get">
+      <ul class="ds-points" data-columns="3">
+        <li>
+          {{vector audio-playback}}
+          <h3>Recorded, not synthesized</h3>
+          <p>Keyboards, mice, gamepads, toggles and everyday buttons, each with several takes.</p>
+        </li>
+        <li>
+          {{vector tactile-feedback}}
+          <h3>Press and release</h3>
+          <p>Play the press on pointerdown and the release on pointerup, the way a real button sounds.</p>
+        </li>
+        <li>
+          {{vector keyboard-shortcuts}}
+          <h3>One catalog for web and Swift</h3>
+          <p>The Swift library is generated from the npm package, so names and timings match.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="ds-section" id="listen">
+      <h2>Listen</h2>
+      <p>Press a sound to hear it. <span class="ds-muted">Hold it down for the press and let go for the release; each press picks another recording. The name on the right is the one you use in code.</span></p>
+    </section>
+
+    {{listen}}
+
+    <section class="ds-section" id="use">
+      <h2>Use them</h2>
+      <p>Install the package from npm, or add the Swift package. <span class="ds-muted">The npm package has no runtime dependencies and works with any bundler. Importing it during server rendering is safe: nothing happens until a sound plays.</span></p>
+    </section>
+
+    <section class="ds-tile" data-span="7" id="web">
+      <span class="ds-label">Web</span>
+      <h2>Press and release</h2>
+      <p>Call <code>press</code> on pointerdown and <code>release</code> on pointerup, or <code>play</code> for a one-shot press. Browsers start audio after the first interaction, so play from an event handler.</p>
+      <div class="ds-code"><pre tabindex="0"><code>npm install @hugocxl/sounds</code></pre><button type="button">Copy</button></div>
+      <div class="ds-code"><pre tabindex="0"><code>import { press, release, wireUp } from "@hugocxl/sounds";
+
+button.addEventListener("pointerdown", () =&gt; press("uhk-soft"));
+button.addEventListener("pointerup", () =&gt; release("uhk-soft"));
+
+// Or attach both listeners at once
+const unwire = wireUp(button, "hi75-medium", { pitchVariation: 0.08 });</code></pre><button type="button">Copy</button></div>
+      <p class="ds-actions"><a class="ds-more" href="docs.html">Read the docs{{icon arrow-right}}</a></p>
+    </section>
+    <section class="ds-tile" data-span="5" id="swift">
+      <span class="ds-label">Apple platforms</span>
+      <h2>Swift</h2>
+      <p>The <code>Sounds</code> library plays the same recordings through AVAudioEngine on macOS, iOS, tvOS and watchOS.</p>
+      <div class="ds-code"><pre tabindex="0"><code>// Package.swift
+.package(
+  url: "https://github.com/hugocxl/sounds.git",
+  from: "1.0.0"
+)
+
+// The target's dependencies
+.product(name: "Sounds", package: "sounds")</code></pre><button type="button">Copy</button></div>
+      <div class="ds-code"><pre tabindex="0"><code>import Sounds
+
+DSSound.uhkSoft.press()
+DSSound.uhkSoft.release()
+DSSounds.shared.haptic(.success)</code></pre><button type="button">Copy</button></div>
+      <p class="ds-actions"><a class="ds-more" href="docs.html#swift">Swift in the docs{{icon arrow-right}}</a></p>
+    </section>
+
+    <section class="ds-tile" data-span="12" data-tone="aurora" data-layout="split" id="haptics">
+      <div>
+        <span class="ds-label">Haptics</span>
+        <h2>If you think in haptics</h2>
+        <p>Call <code>haptic</code> with an iOS feedback style instead of a sound name. It plays a matching recording and vibrates on devices that support it. Press one to hear it.</p>
+        <p class="ds-actions"><a class="ds-more" href="docs.html#haptics">Haptics in the docs{{icon arrow-right}}</a></p>
+      </div>
+      {{haptics}}
+    </section>
+
+    <section class="ds-tile" data-span="12" data-tone="ink" id="credits">
+      <span class="ds-label">Credits</span>
+      <h2>Recorded by Josh W. Comeau</h2>
+      <p>All {{count}} recordings are from <a href="https://buttons.joshwcomeau.com">Button Sounds</a> by Josh W. Comeau (<a href="https://github.com/joshwcomeau/button-sounds">joshwcomeau/button-sounds</a>), Copyright (c) 2026-present Josh Comeau, under the MIT License. The code is MIT licensed too.</p>
+      <p class="ds-footnote">See the <a href="lib/NOTICE">NOTICE</a> and the <a href="lib/LICENSE">LICENSE</a>.</p>
+    </section>
+
+    <section class="ds-cta">
+      <h2>Give your interface real clicks. <span class="ds-muted">Free and open source, on npm and Swift Package Manager.</span></h2>
+      <p class="ds-actions"><a class="ds-more" href="docs.html">Read the docs{{icon arrow-right}}</a><a class="ds-more" href="https://github.com/hugocxl/sounds">See it on GitHub{{icon arrow-up-right}}</a></p>
+    </section>
+  </div>
+  </main>
+{{footer}}
+</body>
+</html>

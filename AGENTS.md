@@ -19,6 +19,23 @@ Previously part of hugocxl/stack.
 - `docs/USAGE.md`: the usage guide.
 - `packages/sounds/skills/sounds/SKILL.md`: the agent skill (below).
 
+## Website
+
+`website/` is the site at https://hugocxl.github.io/sounds/: a home page where every sound plays
+(grouped as the catalog groups them) and a docs page rendered from `docs/USAGE.md`, in
+`@hugocxl/design` markup with no CSS of its own. It is its own npm project (not in the pnpm
+workspace or the npm package) and plays the published `@hugocxl/sounds`, whose `dist/` and
+`assets/` the build copies into `_site/lib/`.
+
+```sh
+cd website && npm ci
+npm run build:site    # _site/
+npm run check:site    # links, design contract, one playable row per sound
+```
+
+`.github/workflows/pages.yml` deploys it through `hugocxl/workflows` `reusable-pages.yml` on
+pushes to `main` that touch `website/` or `docs/USAGE.md`.
+
 ## Check before you commit
 
 ```sh

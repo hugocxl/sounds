@@ -33,7 +33,7 @@ Browsers only start audio after the visitor interacts with the page, so play the
 
 ## Recommended pairings
 
-All 55 recorded sounds are available on the [Listen](listen.html) page. Here are solid defaults for common interface controls:
+You can hear all 55 recorded sounds on the [website](https://hugocxl.github.io/sounds/#listen). Here are solid defaults for common interface controls:
 
 | Control or moment | Sound |
 | --- | --- |
